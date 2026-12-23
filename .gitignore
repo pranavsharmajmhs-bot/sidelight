@@ -1,0 +1,10 @@
+.build/
+dist/
+*.xcodeproj/
+.swiftpm/
+.DS_Store
+.env
+*.p12
+*.pem
+
+.claude-flow/
