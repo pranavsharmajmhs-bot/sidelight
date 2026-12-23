@@ -32,11 +32,11 @@ There are no third-party packages to download.
 ## Run it
 
 ```bash
-bash scripts/test.sh
+zsh scripts/test.sh
 ```
 
 ```bash
-bash scripts/bundle.sh
+zsh scripts/bundle.sh
 ```
 
 ```bash
@@ -45,7 +45,7 @@ open dist/Sidelight.app
 
 The welcome guide opens on first launch. Choose **Run the demo** at the end. It needs no account and no permissions: a fixed script drives the real engine against a practice window. Try moving the mouse over that window while it types.
 
-`CONFIG=debug bash scripts/bundle.sh` builds faster while you develop.
+`CONFIG=debug zsh scripts/bundle.sh` builds faster while you develop.
 
 ### On a Mac with little memory
 
@@ -82,7 +82,7 @@ macOS may ask you to reopen the app after you turn on Screen Recording.
 macOS ties these permissions to the app's signature. The default build is signed ad hoc, so **every rebuild has to be allowed again**. If System Settings shows Sidelight as on but it does not work, remove it from the list with the minus button and add it again. To avoid this, sign with a certificate of your own:
 
 ```bash
-SIGN_IDENTITY="Apple Development: Your Name (TEAMID)" bash scripts/bundle.sh
+SIGN_IDENTITY="Apple Development: Your Name (TEAMID)" zsh scripts/bundle.sh
 ```
 
 ## Staying in control
