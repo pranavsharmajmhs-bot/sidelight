@@ -23,6 +23,7 @@ Version 0.1 is an early release. See [Limitations](#limitations) for what has an
 - macOS 14 or later
 - Xcode 16.3 or later, or its Command Line Tools (`xcode-select --install`). The full Xcode app is not needed.
 - For the free cloud model, only an internet connection. Or, for more, one of:
+  - a free Cloudflare account
   - a Google Gemini API key, free within Google's limits
   - an Anthropic API key, billed to your account
   - a server that speaks the OpenAI chat format, such as Ollama or LM Studio, with a model that understands images and calls tools
@@ -58,6 +59,7 @@ The app has to run on the Mac it controls, so only the model can move to the clo
 Open **Settings > Model** from the menu bar icon.
 
 - **Free cloud model (the default):** nothing to set up. Requests go to `Qwen3.8-27B` on [OVHcloud AI Endpoints](https://www.ovhcloud.com/en/public-cloud/ai-endpoints/) without an account or key. OVHcloud says it does not store them. The service allows two requests a minute and 1,000 characters each, not counting pictures. Sidelight therefore uses a short prompt, sends only the latest part of the conversation, and leaves your saved notes out. It waits for its next turn when needed. OVHcloud can change or end this at any time, and its [terms](https://www.ovhcloud.com/en/terms-and-conditions/) apply.
+- **Cloudflare, free account:** the same Qwen 3.8 on [Workers AI](https://developers.cloudflare.com/workers-ai/), without the wait between requests. In the Cloudflare dashboard, open Workers AI, choose **Use REST API**, and copy the account ID and a new API token into Sidelight. The free plan includes 10,000 neurons a day, Cloudflare's unit of use, and requests fail once they are used up. Your saved notes are not sent. Cloudflare's [terms](https://www.cloudflare.com/terms/) apply.
 - **Google Gemini, free:** get a key from [Google AI Studio](https://aistudio.google.com/apikey), paste it and choose Save key. The app uses `gemini-helium`, which is free while billing is off for the key's project. Google sets per-minute and daily limits and shows yours in AI Studio. On the free plan, Google may use your requests, notes and pictures to improve its products, and human reviewers may see them, except where local law says otherwise. Do not use it with anything private on the screen. Google requires users to be 18 or older.
 - **Anthropic:** paste a key and choose Save key. The default model is Claude Opus 5.6 at medium effort. If the model declines a request, Anthropic may answer with another of its models, because the app turns on server-side fallbacks. Opus 5.6 and Fable 5.2 need an organisation that retains data for 30 days.
 - **Cheaper Anthropic models:** Sonnet 5.6 costs half as much as Opus 5.6 per token, and Haiku 5.5 a small fraction, but they are more likely to misclick.
@@ -111,7 +113,7 @@ The check for sensitive steps matches the labels of controls against a list of E
 | Data | Where it goes | Kept |
 | --- | --- | --- |
 | Your voice | Stays on this Mac by default. If you choose Apple's servers, Apple may process it. | Not saved |
-| Your requests and your saved notes | The model you chose. The free cloud model does not get your notes. | Requests in memory until you quit; notes in a file |
+| Your requests and your saved notes | The model you chose. The free cloud model and Cloudflare do not get your notes. | Requests in memory until you quit; notes in a file |
 | Pictures of the screen | The model you chose, after you agree for that task | Not saved to disk; in memory with the conversation |
 | Queue and notes | `~/Library/Application Support/Sidelight/tasks-and-notes.json`, readable only by your user | Until you remove them |
 | API keys | Keychain | Until you remove them |
