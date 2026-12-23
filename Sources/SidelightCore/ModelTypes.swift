@@ -77,6 +77,7 @@ public enum ProviderError: Error, Sendable, Equatable, LocalizedError {
     case unauthorized
     case badConfiguration(String)
     case rateLimited(retryAfter: Double?)
+    case dailyLimit
     case unavailable(String)
     case rejected(String)
     case malformed(String)
@@ -93,6 +94,7 @@ public enum ProviderError: Error, Sendable, Equatable, LocalizedError {
         case .unauthorized: "The model provider rejected the API key. Check it in Settings."
         case .badConfiguration(let m): m
         case .rateLimited: "The model provider's request limit was reached. Wait a minute, then retry. Free plans also have a daily limit."
+        case .dailyLimit: "Today's free allowance is used up. It starts again at midnight UTC. Until then, choose the free model without an account in Settings."
         case .unavailable(let m): "The model could not be reached. \(m)"
         case .rejected(let m): "The model provider rejected the request. \(m)"
         case .malformed(let m): "The model sent a reply that could not be read. \(m)"

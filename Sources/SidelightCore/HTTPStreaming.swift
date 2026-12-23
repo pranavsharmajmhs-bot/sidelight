@@ -91,11 +91,12 @@ enum ProviderHTTP {
     static func failure(status: Int, retryAfter: Double?, body: String) -> ProviderError {
         let reply = try? JSONValue.parse(body)
         let first = reply?.arrayValue?.first ?? reply   // Google wraps its errors in a list.
-        let error = first?["error"]
+        let error = first?["error"] ?? first?["errors"]?.arrayValue?.first   // Cloudflare sends a list of errors.
         let message = String((error?["message"]?.stringValue ?? error?.stringValue ?? first?["message"]?.stringValue ?? "HTTP \(status).").prefix(300))
         switch status {
         case 401, 403: return .unauthorized
         case 400 where message.localizedCaseInsensitiveContains("valid API key"): return .unauthorized
+        case 429 where body.localizedCaseInsensitiveContains("daily free allocation"): return .dailyLimit
         case 429: return .rateLimited(retryAfter: retryAfter)
         case 300..<400: return .badConfiguration("The model server tried to redirect to another address, which Sidelight does not follow.")
         case 408, 500...599: return .unavailable(message)

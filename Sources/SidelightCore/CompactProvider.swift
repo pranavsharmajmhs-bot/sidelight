@@ -26,6 +26,21 @@ public struct CompactProvider: ModelProvider {
                                       positionGrid: 1000, isOpenToAnyone: true, sendsTools: false, effort: "low", transport: transport), limit: 960)
     }
 
+    public static let cloudflareHost = "api.cloudflare.com"
+
+    /// Cloudflare's Workers AI on the user's own free account. It has a daily allowance that counts text and pictures,
+    /// so the short form is used here too, with room for more of the conversation.
+    public static func cloudflare(account: String, key: @escaping @Sendable () -> String?, transport: any HTTPTransport = URLSessionTransport()) -> Self {
+        let id = accountID(in: account) ?? "missing"
+        return Self(OpenAICompatibleProvider(model: "@cf/qwen/qwen3.8-27b", baseURL: "https://\(cloudflareHost)/client/v4/accounts/\(id)/ai/v1", key: key,
+                                             positionGrid: 1000, sendsTools: false, effort: "low", transport: transport), limit: 4_000)
+    }
+
+    /// Finds the account ID in what the user pasted, which may be the address of their dashboard.
+    public static func accountID(in text: String) -> String? {
+        text.lowercased().firstMatch(of: /(?:^|[^0-9a-f])([0-9a-f]{32})(?![0-9a-f])/).map { String($0.1) }
+    }
+
     public var destination: String { base.destination }
     public var isLocal: Bool { base.isLocal }
     public var positionGrid: Double? { base.positionGrid }
