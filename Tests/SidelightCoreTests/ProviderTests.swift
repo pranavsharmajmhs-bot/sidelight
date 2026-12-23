@@ -126,6 +126,24 @@ private let hello = ModelRequest(instructions: "sys", messages: [.user([.text("h
         #expect(t.requests[0].url?.scheme == "https")
     }
 
+    @Test func cloudflareUsesTheAccountAndItsKey() async throws {
+        let id = "0123456789abcdef0123456789abcdef"
+        let t = FakeTransport(lines: [#"data: {"choices":[{"delta":{"content":"say Hi"},"finish_reason":"stop"}]}"#])
+        let p = CompactProvider.cloudflare(account: "https://dash.cloudflare.com/\(id)/ai", key: { "k" }, transport: t)
+        _ = try await collect(p.stream(hello))
+        #expect(p.positionGrid == 1000 && p.destination == CompactProvider.cloudflareHost)
+        #expect(t.requests[0].url?.absoluteString == "https://api.cloudflare.com/client/v4/accounts/\(id)/ai/v1/chat/completions")
+        #expect(t.requests[0].value(forHTTPHeaderField: "authorization") == "Bearer k")
+        #expect(CompactProvider.accountID(in: " \(id)\n") == id && CompactProvider.accountID(in: id + "0") == nil && CompactProvider.accountID(in: "") == nil)
+    }
+
+    @Test func aSpentDailyAllowanceIsNotRetried() async {
+        let t = FakeTransport(status: 429, retryAfter: 7, lines: [#"{"errors":[{"code":3036,"message":"You have used up your daily free allocation of 10,000 neurons."}]}"#])
+        let p = CompactProvider.cloudflare(account: "0123456789abcdef0123456789abcdef", key: { "k" }, transport: t)
+        await #expect(throws: ProviderError.dailyLimit) { try await collect(p.stream(hello)) }
+        #expect(!ProviderError.dailyLimit.isTransient)
+    }
+
     private let long = String(repeating: "x", count: 300)
 
     @Test func staysWithinTheServicesLimit() throws {
