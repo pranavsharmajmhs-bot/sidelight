@@ -125,6 +125,10 @@ struct ModelSettings: View {
             Picker("Provider", selection: Binding(get: { model.preferences.provider }, set: choose)) { ForEach(ProviderKind.allCases) { Text($0.title).tag($0) } }
             switch model.preferences.provider {
             case .free, .demo: EmptyView()
+            case .cloudflare:
+                TextField("Account ID", text: $model.preferences.cloudflareAccount, prompt: Text("32 letters and digits"))
+                    .onChange(of: model.preferences.cloudflareAccount) { model.applyProvider() }
+                Link("Get both from Workers AI, under Use REST API", destination: URL(string: "https://dash.cloudflare.com/?to=/:account/ai/workers-ai")!)
             case .gemini:
                 Link("Get a free key from Google AI Studio", destination: URL(string: "https://aistudio.google.com/apikey")!)
             case .anthropic:
@@ -170,6 +174,7 @@ struct ModelSettings: View {
     private var explanation: String {
         switch model.preferences.provider {
         case .free: "Nothing to set up. Qwen 3.8 runs on the computers of OVHcloud, a European cloud company, so it takes almost nothing from this Mac. Your requests and any pictures you allow go there, but not your notes. OVHcloud says it does not store them. The free service answers twice a minute and takes short requests, so longer tasks take a few minutes."
+        case .cloudflare: "The same Qwen 3.8, on Cloudflare's computers and your own free account. There is no wait between requests, but there is a daily allowance, which starts again at midnight UTC. On Cloudflare's free plan, requests then stop and nothing is charged. Your requests and any pictures you allow go there, but not your notes."
         case .demo: "A fixed script in a practice window. Nothing is captured, sent or controlled."
         case .gemini: "The model runs on Google's computers, so it takes almost nothing from this Mac. It is free within Google's limits, as long as billing is off for the key's project. In return, Google may use your requests, notes and pictures to improve its products, and people there may see them, so keep private things off the screen. Google requires you to be 18 or older."
         case .anthropic: "The model runs on Anthropic's computers, so it takes almost nothing from this Mac. Requests, notes, and any pictures you allow go to Anthropic and are billed to your account there. Opus 5.6 and Fable 5.2 need an organisation that keeps data for 30 days."

@@ -95,7 +95,7 @@ import SwiftUI
         for (tab, name) in [(SettingsView.Tab.model, "model"), (.voice, "voice"), (.control, "control"), (.privacy, "privacy")] {
             try await still(SettingsView(model: model, tab: tab), folder, "11-settings-\(name)")
         }
-        for provider in [ProviderKind.free, .gemini, .anthropic, .compatible] {
+        for provider in [ProviderKind.free, .cloudflare, .gemini, .anthropic, .compatible] {
             model.preferences.provider = provider
             try await still(SettingsView(model: model, tab: .model), folder, "12-model-\(provider.rawValue)")
         }

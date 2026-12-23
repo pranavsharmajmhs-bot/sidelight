@@ -34,11 +34,17 @@ import SwiftUI
             }
             return event
         }
-        if model.preferences.onboarded { model.panel.show() } else { showOnboarding() }
+        if model.preferences.onboarded { showPanelOrMissingSetup() } else { showOnboarding() }
     }
 
     func applicationWillTerminate(_ notification: Notification) { model?.stop() }
-    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool { model.panel.show(); return false }
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool { showPanelOrMissingSetup(); return false }
+
+    /// Without a key or an address nothing works yet, so opening the app leads to where that is entered.
+    private func showPanelOrMissingSetup() {
+        model.panel.show()
+        if model.missing != nil { showSettings() }
+    }
 
     private func handle(_ action: HotKeys.Action) {
         switch action {

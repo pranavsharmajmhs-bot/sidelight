@@ -166,7 +166,8 @@ import SwiftUI
     /// What still stands between the user and a working setup, in the order to fix it.
     var missing: String? {
         guard ![.free, .demo].contains(preferences.provider) else { return nil }
-        if [.gemini, .anthropic].contains(preferences.provider), !keyStored { return "Add an API key to connect the model." }
+        if preferences.provider == .cloudflare, CompactProvider.accountID(in: preferences.cloudflareAccount) == nil { return "Enter your Cloudflare account ID." }
+        if [.cloudflare, .gemini, .anthropic].contains(preferences.provider), !keyStored { return "Add an API key to connect the model." }
         if preferences.provider == .compatible, preferences.serverURL.isEmpty || preferences.serverModel.isEmpty { return "Enter your server's address and model." }
         return nil
     }
@@ -179,6 +180,7 @@ import SwiftUI
         switch p.provider {
         case .demo: return DemoModel(desk: desk)
         case .free: return CompactProvider.ovhCloud()
+        case .cloudflare: return CompactProvider.cloudflare(account: p.cloudflareAccount, key: key)
         case .gemini: return OpenAICompatibleProvider.gemini(key: key)
         case .anthropic: return AnthropicProvider(settings: .init(model: p.anthropicModel, effort: p.effort), key: key)
         case .compatible: return LocalModelGuard(OpenAICompatibleProvider(model: p.serverModel, baseURL: p.serverURL, key: key), allowed: p.allowHeavyLocalModel)

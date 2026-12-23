@@ -2,11 +2,12 @@ import Foundation
 import SidelightCore
 
 enum ProviderKind: String, CaseIterable, Identifiable {
-    case free, demo, gemini, anthropic, compatible
+    case free, cloudflare, demo, gemini, anthropic, compatible
     var id: String { rawValue }
     var title: String {
         switch self {
         case .free: "Free cloud model (no account)"
+        case .cloudflare: "Cloudflare (cloud, free account)"
         case .demo: "Demo (nothing is sent)"
         case .gemini: "Google Gemini (cloud, free)"
         case .anthropic: "Anthropic (cloud, paid)"
@@ -32,6 +33,7 @@ enum VoiceInput: String, CaseIterable, Identifiable {
     var provider: ProviderKind { didSet { save("provider", provider.rawValue) } }
     var anthropicModel: String { didSet { save("anthropicModel", anthropicModel) } }
     var effort: String { didSet { save("effort", effort) } }
+    var cloudflareAccount: String { didSet { save("cloudflareAccount", cloudflareAccount) } }
     var serverURL: String { didSet { save("serverURL", serverURL) } }
     var serverModel: String { didSet { save("serverModel", serverModel) } }
 
@@ -69,6 +71,7 @@ enum VoiceInput: String, CaseIterable, Identifiable {
         provider = ProviderKind(rawValue: text("provider", "")) ?? .free
         anthropicModel = text("anthropicModel", "claude-opus-5-6")
         effort = text("effort", "medium")
+        cloudflareAccount = text("cloudflareAccount", "")
         serverURL = text("serverURL", "")
         serverModel = text("serverModel", "")
         allowHeavyLocalModel = flag("allowHeavyLocalModel", false)
@@ -98,6 +101,7 @@ enum VoiceInput: String, CaseIterable, Identifiable {
     var keyHost: String? {
         switch provider {
         case .free, .demo: nil
+        case .cloudflare: CompactProvider.cloudflareHost
         case .gemini: OpenAICompatibleProvider.geminiHost
         case .anthropic: "api.anthropic.com"
         case .compatible: URL(string: serverURL)?.host()
